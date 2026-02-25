@@ -1,3 +1,13 @@
-evidently
+# evidently==0.4.15
+# pandas
+# numpy
+# streamlit
+# scikit-learn
+
+
+evidently==0.4.15
+pydantic<2.0.0
 pandas
 numpy
+streamlit
+scikit-learn

@@ -4,7 +4,6 @@ Génère des rapports sur le data drift et les performances du modèle
 """
 import pandas as pd
 import os
-from evidently.ui.workspace.cloud import CloudWorkspace
 from evidently.ui.dashboards import DashboardPanelPlot, DashboardPanelTestSuite, ReportFilter
 from evidently.ui.dashboards import PanelValue, PlotType, CounterAgg
 from evidently.report import Report
