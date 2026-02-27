@@ -1,0 +1,14 @@
+{
+  "id": "13d6c5ea-25d8-41a7-b3f5-617937220d5a",
+  "name": "Diabetes Prediction Monitoring",
+  "description": "Monitoring du mod\u00e8le de pr\u00e9diction de diab\u00e8te avec data drift et m\u00e9triques de classification",
+  "dashboard": {
+    "name": "Diabetes Prediction Monitoring",
+    "panels": [],
+    "tabs": [],
+    "tab_id_to_panel_ids": {}
+  },
+  "team_id": null,
+  "date_from": null,
+  "date_to": null
+}

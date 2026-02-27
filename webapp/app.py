@@ -1,1565 +1,1438 @@
-# import streamlit as st
-# import requests
-# import json
-# import plotly.graph_objects as go
-# import plotly.express as px
-# from datetime import datetime
-
-# # ===============================
-# # CONFIGURATION DE LA PAGE
-# # ===============================
-# st.set_page_config(
-#     page_title="DiabetAI Pro",
-#     page_icon="🏥",
-#     layout="wide",
-#     initial_sidebar_state="collapsed"
-# )
-
-# # ===============================
-# # CSS CUSTOM POUR UN DESIGN INCROYABLE
-# # ===============================
-# st.markdown("""
-# <style>
-#     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    
-#     .main {
-#         font-family: 'Inter', sans-serif;
-#         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-#         padding: 2rem;
-#     }
-    
-#     .stApp {
-#         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-#     }
-    
-#     .header-container {
-#         background: rgba(255, 255, 255, 0.95);
-#         backdrop-filter: blur(10px);
-#         border-radius: 20px;
-#         padding: 2rem;
-#         margin-bottom: 2rem;
-#         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-#         text-align: center;
-#     }
-    
-#     .main-title {
-#         font-size: 3rem;
-#         font-weight: 700;
-#         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-#         -webkit-background-clip: text;
-#         -webkit-text-fill-color: transparent;
-#         margin-bottom: 0.5rem;
-#     }
-    
-#     .subtitle {
-#         color: #64748b;
-#         font-size: 1.1rem;
-#         margin-top: 0;
-#     }
-    
-#     .card {
-#         background: white;
-#         border-radius: 15px;
-#         padding: 1.5rem;
-#         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
-#         margin-bottom: 1.5rem;
-#         transition: transform 0.3s ease, box-shadow 0.3s ease;
-#     }
-    
-#     .card:hover {
-#         transform: translateY(-5px);
-#         box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
-#     }
-    
-#     .result-card-danger {
-#         background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
-#         color: white;
-#         border-radius: 20px;
-#         padding: 2rem;
-#         box-shadow: 0 10px 40px rgba(255, 107, 107, 0.3);
-#         animation: slideIn 0.5s ease;
-#     }
-    
-#     .result-card-success {
-#         background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
-#         color: white;
-#         border-radius: 20px;
-#         padding: 2rem;
-#         box-shadow: 0 10px 40px rgba(81, 207, 102, 0.3);
-#         animation: slideIn 0.5s ease;
-#     }
-    
-#     .doctor-card {
-#         background: linear-gradient(135deg, #fa5252 0%, #e03131 100%);
-#         color: white;
-#         border-radius: 20px;
-#         padding: 2rem;
-#         box-shadow: 0 10px 40px rgba(250, 82, 82, 0.4);
-#         margin-top: 1rem;
-#         animation: pulse 2s ease-in-out infinite;
-#     }
-    
-#     .doctor-button {
-#         background: white;
-#         color: #fa5252;
-#         border: none;
-#         border-radius: 12px;
-#         padding: 1rem 2rem;
-#         font-weight: 700;
-#         font-size: 1.1rem;
-#         margin: 0.5rem;
-#         cursor: pointer;
-#         transition: all 0.3s ease;
-#         display: inline-block;
-#         text-decoration: none;
-#     }
-    
-#     .doctor-button:hover {
-#         transform: scale(1.05);
-#         box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-#     }
-    
-#     .health-indicator {
-#         display: inline-block;
-#         padding: 0.3rem 0.8rem;
-#         border-radius: 20px;
-#         font-weight: 600;
-#         font-size: 0.85rem;
-#         margin-left: 0.5rem;
-#     }
-    
-#     .indicator-normal {
-#         background: #d3f9d8;
-#         color: #2b8a3e;
-#     }
-    
-#     .indicator-warning {
-#         background: #fff3bf;
-#         color: #e67700;
-#     }
-    
-#     .indicator-danger {
-#         background: #ffe3e3;
-#         color: #c92a2a;
-#     }
-    
-#     @keyframes slideIn {
-#         from {
-#             opacity: 0;
-#             transform: translateY(20px);
-#         }
-#         to {
-#             opacity: 1;
-#             transform: translateY(0);
-#         }
-#     }
-    
-#     @keyframes pulse {
-#         0%, 100% {
-#             transform: scale(1);
-#         }
-#         50% {
-#             transform: scale(1.02);
-#         }
-#     }
-    
-#     .stButton > button {
-#         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-#         color: white;
-#         border: none;
-#         border-radius: 12px;
-#         padding: 0.75rem 2rem;
-#         font-weight: 600;
-#         font-size: 1rem;
-#         transition: all 0.3s ease;
-#         box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-#     }
-    
-#     .stButton > button:hover {
-#         transform: translateY(-2px);
-#         box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
-#     }
-    
-#     .stNumberInput > div > div > input,
-#     .stSlider > div > div > div {
-#         border-radius: 10px;
-#         border: 2px solid #e2e8f0;
-#         transition: border-color 0.3s ease;
-#     }
-    
-#     .stNumberInput > div > div > input:focus {
-#         border-color: #667eea;
-#         box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-#     }
-    
-#     #MainMenu {visibility: hidden;}
-#     footer {visibility: hidden;}
-#     header {visibility: hidden;}
-# </style>
-# """, unsafe_allow_html=True)
-
-# # URL de l'API
-# API_URL = "http://serving-api:8080"
-
-# # Initialiser l'historique si nécessaire
-# if 'history' not in st.session_state:
-#     st.session_state['history'] = []
-
-# # ===============================
-# # FONCTIONS UTILITAIRES
-# # ===============================
-# def get_health_indicator(value, param_name):
-#     """Retourne un indicateur de santé (Normal/Warning/Danger)"""
-#     ranges = {
-#         'Glucose': {'normal': (70, 140), 'warning': (140, 180), 'danger': (180, 300)},
-#         'BloodPressure': {'normal': (60, 90), 'warning': (90, 110), 'danger': (110, 200)},
-#         'BMI': {'normal': (18.5, 25), 'warning': (25, 30), 'danger': (30, 70)},
-#         'Age': {'normal': (0, 45), 'warning': (45, 60), 'danger': (60, 120)},
-#         'Insulin': {'normal': (16, 166), 'warning': (166, 300), 'danger': (300, 1000)},
-#     }
-    
-#     if param_name not in ranges:
-#         return "normal", "Normal"
-    
-#     r = ranges[param_name]
-    
-#     if r['normal'][0] <= value <= r['normal'][1]:
-#         return "normal", "✅ Normal"
-#     elif r['warning'][0] < value <= r['warning'][1]:
-#         return "warning", "⚠️ Attention"
-#     else:
-#         return "danger", "🚨 Élevé"
-
-# def get_recommendations(input_data, prediction):
-#     """Génère des recommandations personnalisées"""
-#     recommendations = []
-    
-#     if input_data['Glucose'] > 140:
-#         recommendations.append("🩸 **Glucose élevé**: Réduisez les sucres raffinés et consultez un médecin")
-    
-#     if input_data['BMI'] > 30:
-#         recommendations.append("⚖️ **BMI élevé**: Adoptez une alimentation équilibrée et faites de l'exercice régulier")
-    
-#     if input_data['BloodPressure'] > 90:
-#         recommendations.append("💓 **Pression élevée**: Réduisez le sel, gérez le stress et consultez votre médecin")
-    
-#     if input_data['Age'] > 45 and prediction == 1:
-#         recommendations.append("🎂 **Facteur d'âge**: Surveillance médicale recommandée (risque accru)")
-    
-#     if input_data['Insulin'] > 200:
-#         recommendations.append("💉 **Insuline élevée**: Consultez un endocrinologue pour évaluation")
-    
-#     if not recommendations:
-#         recommendations.append("💚 **Valeurs normales**: Maintenez votre mode de vie sain")
-    
-#     return recommendations
-
-# # ===============================
-# # HEADER AVEC BOUTON INFO
-# # ===============================
-# col_title, col_info = st.columns([5, 1])
-
-# with col_title:
-#     st.markdown("""
-#     <div class="header-container">
-#         <h1 class="main-title">🏥 DiabetAI Pro</h1>
-#         <p class="subtitle">Système de prédiction intelligent basé sur l'IA | Analyse médicale avancée</p>
-#     </div>
-#     """, unsafe_allow_html=True)
-
-# with col_info:
-#     st.markdown("<br>", unsafe_allow_html=True)
-#     if st.button("ℹ️ À propos", key="info_button"):
-#         st.session_state['show_info'] = not st.session_state.get('show_info', False)
-
-# # Modal "À propos"
-# if st.session_state.get('show_info', False):
-#     with st.expander("📚 Informations sur le système", expanded=True):
-#         st.markdown("""
-#         ### 🎯 DiabetAI Pro - Système MLOps Complet
-        
-#         #### 🤖 Technologie
-#         - **Modèle**: Random Forest Classifier (100 arbres)
-#         - **Preprocessing**: StandardScaler + PCA (5 composantes)
-#         - **Framework**: FastAPI + Streamlit + Plotly
-#         - **Infrastructure**: Docker + Docker Compose
-        
-#         #### 🔄 Fonctionnalités
-#         - ✅ Prédiction en temps réel avec indicateurs de santé
-#         - ✅ Ré-entraînement automatique (tous les 10 feedbacks)
-#         - ✅ Monitoring des performances (Evidently AI)
-#         - ✅ Recommandations personnalisées
-#         - ✅ Redirection médicale automatique
-#         - ✅ Architecture microservices
-        
-#         #### 📊 Features du modèle
-#         1. **Pregnancies** - Nombre de grossesses
-#         2. **Glucose** - Concentration de glucose plasmatique (mg/dL)
-#         3. **Blood Pressure** - Pression artérielle diastolique (mm Hg)
-#         4. **Skin Thickness** - Épaisseur du pli cutané du triceps (mm)
-#         5. **Insulin** - Insuline sérique 2h (μU/mL)
-#         6. **BMI** - Indice de masse corporelle (kg/m²)
-#         7. **Diabetes Pedigree Function** - Score génétique (0-3)
-#         8. **Age** - Âge du patient (années)
-        
-#         #### 🏥 Valeurs de référence
-#         - **Glucose normal**: 70-140 mg/dL
-#         - **Pression normale**: 60-90 mm Hg
-#         - **BMI normal**: 18.5-25
-#         - **Insuline normale**: 16-166 μU/mL
-        
-#         #### 🔗 Endpoints API
-#         - `POST /predict` - Obtenir une prédiction
-#         - `POST /feedback` - Envoyer un feedback
-#         - `GET /health` - Vérifier l'état de l'API
-        
-#         ---
-#         **Version 2.1** | Made with ❤️ using **Streamlit**, **FastAPI** & **Plotly**
-#         """)
-
-# # ===============================
-# # VÉRIFICATION DE L'API
-# # ===============================
-# try:
-#     health_response = requests.get(f"{API_URL}/health", timeout=2)
-#     if health_response.status_code == 200:
-#         st.markdown("""
-#         <div style="background: #d3f9d8; color: #2b8a3e; padding: 1rem; border-radius: 10px; text-align: center; margin-bottom: 1rem;">
-#             <strong>✅ API connectée et opérationnelle</strong>
-#         </div>
-#         """, unsafe_allow_html=True)
-#     else:
-#         st.error("❌ Problème de connexion à l'API")
-# except:
-#     st.error("❌ API non disponible. Démarrez le conteneur serving-api")
-
-# # ===============================
-# # FORMULAIRE DE SAISIE AMÉLIORÉ
-# # ===============================
-# st.markdown("""
-# <div class="card">
-#     <h2 style="color: #667eea; margin-top: 0;">👤 Informations du Patient</h2>
-#     <p style="color: #64748b;">Saisissez les données médicales pour obtenir une analyse</p>
-# </div>
-# """, unsafe_allow_html=True)
-
-# # Deux colonnes pour le formulaire
-# col1, col2 = st.columns(2)
-
-# with col1:
-#     st.markdown("#### 📋 Données cliniques")
-    
-#     pregnancies = st.number_input(
-#         "🤰 Nombre de grossesses", 
-#         min_value=0, max_value=20, value=1, step=1,
-#         help="Nombre de fois enceinte"
-#     )
-    
-#     glucose = st.number_input(
-#         "🩸 Glucose (mg/dL)", 
-#         min_value=0, max_value=300, value=120, step=1,
-#         help="Concentration de glucose plasmatique à jeun"
-#     )
-#     glucose_status, glucose_label = get_health_indicator(glucose, 'Glucose')
-#     st.markdown(f'<span class="health-indicator indicator-{glucose_status}">{glucose_label}</span>', unsafe_allow_html=True)
-    
-#     blood_pressure = st.number_input(
-#         "💓 Pression artérielle (mm Hg)", 
-#         min_value=0, max_value=200, value=70, step=1,
-#         help="Pression artérielle diastolique"
-#     )
-#     bp_status, bp_label = get_health_indicator(blood_pressure, 'BloodPressure')
-#     st.markdown(f'<span class="health-indicator indicator-{bp_status}">{bp_label}</span>', unsafe_allow_html=True)
-    
-#     skin_thickness = st.number_input(
-#         "📏 Épaisseur de la peau (mm)", 
-#         min_value=0, max_value=100, value=20, step=1,
-#         help="Épaisseur du pli cutané du triceps"
-#     )
-
-# with col2:
-#     st.markdown("#### 🔬 Données biométriques")
-    
-#     insulin = st.number_input(
-#         "💉 Insuline (μU/mL)", 
-#         min_value=0, max_value=1000, value=80, step=1,
-#         help="Insuline sérique 2 heures après glucose"
-#     )
-#     insulin_status, insulin_label = get_health_indicator(insulin, 'Insulin')
-#     st.markdown(f'<span class="health-indicator indicator-{insulin_status}">{insulin_label}</span>', unsafe_allow_html=True)
-    
-#     bmi = st.number_input(
-#         "⚖️ BMI", 
-#         min_value=0.0, max_value=70.0, value=25.0, step=0.1,
-#         help="Indice de masse corporelle (kg/m²)"
-#     )
-#     bmi_status, bmi_label = get_health_indicator(bmi, 'BMI')
-#     st.markdown(f'<span class="health-indicator indicator-{bmi_status}">{bmi_label}</span>', unsafe_allow_html=True)
-    
-#     # FIX: Fonction de pedigree avec input text pour saisie libre
-#     st.markdown("🧬 **Fonction de pedigree du diabète**")
-#     dpf = st.text_input(
-#         "Valeur (0.000 - 3.000)",
-#         value="0.500",
-#         help="Fonction de pedigree du diabète - Score génétique",
-#         key="dpf_input"
-#     )
-#     # Slider en complément
-#     dpf_slider = st.slider(
-#         "Ou utilisez le slider",
-#         min_value=0.000,
-#         max_value=3.000,
-#         value=0.500,
-#         step=0.001,
-#         format="%.3f",
-#         key="dpf_slider"
-#     )
-    
-#     # Prendre la valeur du slider si modifié, sinon du text input
-#     try:
-#         dpf_value = float(dpf) if dpf else dpf_slider
-#         if dpf_value < 0 or dpf_value > 3:
-#             dpf_value = 0.5
-#     except:
-#         dpf_value = dpf_slider
-    
-#     age = st.number_input(
-#         "🎂 Âge (années)", 
-#         min_value=1, max_value=120, value=30, step=1,
-#         help="Âge du patient"
-#     )
-#     age_status, age_label = get_health_indicator(age, 'Age')
-#     st.markdown(f'<span class="health-indicator indicator-{age_status}">{age_label}</span>', unsafe_allow_html=True)
-
-# # ===============================
-# # BOUTON DE PRÉDICTION
-# # ===============================
-# st.markdown("<br>", unsafe_allow_html=True)
-# col_btn1, col_btn2, col_btn3 = st.columns([1, 2, 1])
-# with col_btn2:
-#     predict_button = st.button("🔮 ANALYSER LE RISQUE", type="primary", use_container_width=True)
-
-# # ===============================
-# # TRAITEMENT DE LA PRÉDICTION
-# # ===============================
-# if predict_button:
-#     input_data = {
-#         "Pregnancies": float(pregnancies),
-#         "Glucose": float(glucose),
-#         "BloodPressure": float(blood_pressure),
-#         "SkinThickness": float(skin_thickness),
-#         "Insulin": float(insulin),
-#         "BMI": float(bmi),
-#         "DiabetesPedigreeFunction": float(dpf_value),
-#         "Age": float(age)
-#     }
-    
-#     try:
-#         with st.spinner("🔄 Analyse en cours..."):
-#             response = requests.post(
-#                 f"{API_URL}/predict",
-#                 json=input_data,
-#                 timeout=10
-#             )
-        
-#         if response.status_code == 200:
-#             result = response.json()
-            
-#             # Stocker dans la session
-#             st.session_state['last_prediction'] = result['prediction']
-#             st.session_state['last_input'] = input_data
-#             st.session_state['last_probability'] = result['probability']
-            
-#             # Ajouter à l'historique
-#             st.session_state['history'].append({
-#                 'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-#                 'prediction': result['prediction'],
-#                 'probability': result['probability'],
-#                 'glucose': glucose,
-#                 'bmi': bmi
-#             })
-            
-#             st.markdown("<br>", unsafe_allow_html=True)
-            
-#             # Déterminer le style selon le risque
-#             if result['prediction'] == 1:
-#                 card_class = "result-card-danger"
-#                 icon = "⚠️"
-#                 status_text = "RISQUE ÉLEVÉ DE DIABÈTE DÉTECTÉ"
-#                 progress_color = "linear-gradient(90deg, #ff6b6b, #ee5a6f)"
-#             else:
-#                 card_class = "result-card-success"
-#                 icon = "✅"
-#                 status_text = "RISQUE FAIBLE - PAS DE DIABÈTE"
-#                 progress_color = "linear-gradient(90deg, #51cf66, #37b24d)"
-            
-#             # Card de résultat
-#             st.markdown(f"""
-#             <div class="{card_class}">
-#                 <h1 style="margin-top: 0; font-size: 2.5rem;">{icon} {status_text}</h1>
-#                 <p style="font-size: 1.1rem; opacity: 0.95;">Analyse basée sur {len(input_data)} indicateurs médicaux</p>
-#             </div>
-#             """, unsafe_allow_html=True)
-            
-#             # SI DIABÈTE DÉTECTÉ = REDIRECTION MÉDICALE (FIX DU HTML)
-#             if result['prediction'] == 1:
-#                 st.markdown('<div class="doctor-card">', unsafe_allow_html=True)
-#                 st.markdown("## 🚨 ACTION MÉDICALE REQUISE")
-#                 st.markdown("""
-#                 Le système a détecté un **risque élevé de diabète**. Il est **IMPÉRATIF** 
-#                 de consulter un professionnel de santé dans les plus brefs délais.
-#                 """)
-                
-#                 st.markdown("### 📞 Contacts médicaux d'urgence :")
-#                 st.markdown("""
-#                 - **Médecin traitant** : Prenez RDV rapidement  
-#                 - **SOS Médecins** : 3624 (24h/24)  
-#                 - **SAMU** : 15 (urgences vitales)  
-#                 - **Pharmacie de garde** : 3237
-#                 """)
-                
-#                 col_btn1, col_btn2 = st.columns(2)
-#                 with col_btn1:
-#                     st.markdown("""
-#                     <a href="https://www.doctolib.fr/endocrinologue" target="_blank" class="doctor-button">
-#                         🏥 PRENDRE RDV EN LIGNE (Doctolib)
-#                     </a>
-#                     """, unsafe_allow_html=True)
-                
-#                 with col_btn2:
-#                     st.markdown("""
-#                     <a href="https://www.ameli.fr/assure/sante/urgence/numeros-urgence" target="_blank" class="doctor-button">
-#                         📱 AUTRES CONTACTS MÉDICAUX
-#                     </a>
-#                     """, unsafe_allow_html=True)
-                
-#                 st.markdown("---")
-#                 st.markdown("""
-#                 ⚡ **Ne tardez pas** : Plus le diabète est diagnostiqué tôt, 
-#                 mieux il peut être géré et traité.
-#                 """)
-#                 st.markdown('</div>', unsafe_allow_html=True)
-            
-#             st.markdown("<br>", unsafe_allow_html=True)
-            
-#             # Jauge de risque + Métriques
-#             col_gauge1, col_gauge2 = st.columns([2, 1])
-            
-#             with col_gauge1:
-#                 fig = go.Figure(go.Indicator(
-#                     mode = "gauge+number+delta",
-#                     value = result['probability'] * 100,
-#                     domain = {'x': [0, 1], 'y': [0, 1]},
-#                     title = {'text': "Niveau de Risque (%)", 'font': {'size': 24, 'color': '#334155'}},
-#                     delta = {'reference': 50, 'increasing': {'color': "#ff6b6b"}},
-#                     gauge = {
-#                         'axis': {'range': [None, 100], 'tickwidth': 1, 'tickcolor': "#334155"},
-#                         'bar': {'color': "#667eea"},
-#                         'bgcolor': "white",
-#                         'borderwidth': 2,
-#                         'bordercolor': "#e2e8f0",
-#                         'steps': [
-#                             {'range': [0, 30], 'color': '#d3f9d8'},
-#                             {'range': [30, 70], 'color': '#fff3bf'},
-#                             {'range': [70, 100], 'color': '#ffe3e3'}
-#                         ],
-#                         'threshold': {
-#                             'line': {'color': "red", 'width': 4},
-#                             'thickness': 0.75,
-#                             'value': 50
-#                         }
-#                     }
-#                 ))
-                
-#                 fig.update_layout(
-#                     paper_bgcolor = "rgba(0,0,0,0)",
-#                     plot_bgcolor = "rgba(0,0,0,0)",
-#                     font = {'color': "#334155", 'family': "Inter"},
-#                     height = 300
-#                 )
-                
-#                 st.plotly_chart(fig, use_container_width=True)
-            
-#             with col_gauge2:
-#                 st.markdown("<br><br>", unsafe_allow_html=True)
-#                 st.metric(
-#                     label="Probabilité",
-#                     value=f"{result['probability']:.1%}",
-#                     delta=f"{result['probability']*100 - 50:.1f}% vs seuil"
-#                 )
-#                 st.metric(
-#                     label="Prédiction",
-#                     value="Diabète" if result['prediction'] == 1 else "Sain"
-#                 )
-#                 st.metric(
-#                     label="Confiance",
-#                     value="Élevée" if result['probability'] > 0.7 or result['probability'] < 0.3 else "Moyenne"
-#                 )
-            
-#             # Recommandations personnalisées
-#             st.markdown("<br>", unsafe_allow_html=True)
-#             recommendations = get_recommendations(input_data, result['prediction'])
-            
-#             st.markdown("""
-#             <div class="card">
-#                 <h3 style="color: #667eea; margin-top: 0;">💡 Recommandations Personnalisées</h3>
-#             </div>
-#             """, unsafe_allow_html=True)
-            
-#             for rec in recommendations:
-#                 st.markdown(f"- {rec}")
-            
-#             # Graphique de comparaison des valeurs
-#             st.markdown("<br>", unsafe_allow_html=True)
-#             st.markdown("""
-#             <div class="card">
-#                 <h3 style="color: #667eea; margin-top: 0;">📊 Vos valeurs vs Normales</h3>
-#             </div>
-#             """, unsafe_allow_html=True)
-            
-#             # Créer un graphique radar
-#             categories = ['Glucose', 'Pression', 'BMI', 'Insuline', 'Âge']
-            
-#             # Normaliser les valeurs pour le radar (échelle 0-100)
-#             patient_values = [
-#                 (glucose / 300) * 100,
-#                 (blood_pressure / 200) * 100,
-#                 (bmi / 70) * 100,
-#                 (insulin / 1000) * 100,
-#                 (age / 120) * 100
-#             ]
-            
-#             normal_values = [
-#                 (105 / 300) * 100,  # Glucose moyen normal
-#                 (75 / 200) * 100,   # Pression moyenne normale
-#                 (22 / 70) * 100,    # BMI moyen normal
-#                 (90 / 1000) * 100,  # Insuline moyenne normale
-#                 (35 / 120) * 100    # Âge moyen
-#             ]
-            
-#             fig_radar = go.Figure()
-            
-#             fig_radar.add_trace(go.Scatterpolar(
-#                 r=patient_values,
-#                 theta=categories,
-#                 fill='toself',
-#                 name='Vos valeurs',
-#                 line_color='#667eea'
-#             ))
-            
-#             fig_radar.add_trace(go.Scatterpolar(
-#                 r=normal_values,
-#                 theta=categories,
-#                 fill='toself',
-#                 name='Valeurs normales',
-#                 line_color='#51cf66'
-#             ))
-            
-#             fig_radar.update_layout(
-#                 polar=dict(
-#                     radialaxis=dict(
-#                         visible=True,
-#                         range=[0, 100]
-#                     )
-#                 ),
-#                 showlegend=True,
-#                 paper_bgcolor="rgba(0,0,0,0)",
-#                 plot_bgcolor="rgba(0,0,0,0)",
-#                 font={'family': "Inter"},
-#                 height=400
-#             )
-            
-#             st.plotly_chart(fig_radar, use_container_width=True)
-            
-#             # Détails techniques
-#             with st.expander("🔍 Voir les détails techniques"):
-#                 st.json(result)
-        
-#         else:
-#             st.error(f"❌ Erreur lors de la prédiction: {response.text}")
-    
-#     except Exception as e:
-#         st.error(f"❌ Erreur: {str(e)}")
-
-# # ===============================
-# # HISTORIQUE DES ANALYSES
-# # ===============================
-# if st.session_state.get('history') and len(st.session_state['history']) > 0:
-#     st.markdown("<br><br>", unsafe_allow_html=True)
-#     st.markdown("""
-#     <div class="card">
-#         <h3 style="color: #667eea; margin-top: 0;">📜 Historique de vos analyses</h3>
-#     </div>
-#     """, unsafe_allow_html=True)
-    
-#     for i, entry in enumerate(reversed(st.session_state['history'][-5:])):
-#         col1, col2, col3, col4 = st.columns(4)
-#         with col1:
-#             st.write(f"🕐 {entry['timestamp']}")
-#         with col2:
-#             st.write(f"{'⚠️ Diabète' if entry['prediction'] == 1 else '✅ Sain'}")
-#         with col3:
-#             st.write(f"📊 {entry['probability']:.1%}")
-#         with col4:
-#             st.write(f"🩸 Glucose: {entry['glucose']}")
-
-# # ===============================
-# # SECTION FEEDBACK
-# # ===============================
-# st.markdown("<br><br>", unsafe_allow_html=True)
-
-# if 'last_prediction' in st.session_state:
-#     st.markdown("""
-#     <div class="card">
-#         <h2 style="color: #667eea; margin-top: 0;">💬 Feedback pour améliorer le modèle</h2>
-#         <p style="color: #64748b;">
-#             Connaissez-vous le diagnostic réel ? Aidez-nous à améliorer la précision du modèle.
-#         </p>
-#     </div>
-#     """, unsafe_allow_html=True)
-    
-#     col_fb1, col_fb2 = st.columns([2, 2])
-    
-#     with col_fb1:
-#         true_label = st.selectbox(
-#             "🏥 Diagnostic réel confirmé",
-#             options=[0, 1],
-#             format_func=lambda x: "✅ Pas de diabète" if x == 0 else "⚠️ Diabète confirmé",
-#             help="Sélectionnez le diagnostic médical réel"
-#         )
-    
-#     with col_fb2:
-#         st.markdown("<br>", unsafe_allow_html=True)
-#         if st.button("📤 ENVOYER LE FEEDBACK", type="secondary", use_container_width=True):
-#             feedback_data = {
-#                 "data": st.session_state['last_input'],
-#                 "prediction": st.session_state['last_prediction'],
-#                 "true_label": true_label
-#             }
-            
-#             try:
-#                 with st.spinner("⏳ Envoi en cours..."):
-#                     response = requests.post(
-#                         f"{API_URL}/feedback",
-#                         json=feedback_data,
-#                         timeout=30
-#                     )
-                
-#                 if response.status_code == 200:
-#                     result = response.json()
-#                     st.success("✅ Feedback enregistré avec succès!")
-                    
-#                     col_stat1, col_stat2, col_stat3 = st.columns(3)
-                    
-#                     with col_stat1:
-#                         st.metric("📊 Total échantillons", result['total_samples'])
-                    
-#                     if result.get('retrained', False):
-#                         with col_stat2:
-#                             st.metric("🎯 Nouvelle Accuracy", f"{result.get('new_accuracy', 0):.2%}")
-#                         with col_stat3:
-#                             st.metric("📈 Nouveau F1-Score", f"{result.get('new_f1_score', 0):.2%}")
-#                         st.balloons()
-#                         st.success("🎉 Le modèle a été ré-entraîné automatiquement!")
-#                     else:
-#                         with col_stat2:
-#                             next_retrain = result.get('next_retrain_at', 0)
-#                             st.metric("⏭️ Prochain ré-entraînement", f"Dans {next_retrain} feedbacks")
-#                 else:
-#                     st.error(f"❌ Erreur: {response.text}")
-#             except Exception as e:
-#                 st.error(f"❌ Erreur: {str(e)}")
-# else:
-#     st.markdown("""
-#     <div class="card">
-#         <p style="color: #64748b; text-align: center; margin: 0;">
-#             ℹ️ Effectuez d'abord une prédiction pour pouvoir envoyer un feedback
-#         </p>
-#     </div>
-#     """, unsafe_allow_html=True)
-
-# # ===============================
-# # FOOTER
-# # ===============================
-# st.markdown("<br><br>", unsafe_allow_html=True)
-# st.markdown("""
-# <div style="text-align: center; color: white; padding: 2rem; background: rgba(255, 255, 255, 0.1); border-radius: 15px; backdrop-filter: blur(10px);">
-#     <p style="margin: 0; font-size: 0.9rem;">
-#         🏥 DiabetAI Pro v2.1 | Made with ❤️ using Streamlit, FastAPI & Plotly | MLOps Pipeline
-#     </p>
-#     <p style="margin: 0.5rem 0 0 0; font-size: 0.8rem; opacity: 0.8;">
-#         ⚠️ Cet outil est une aide à la décision. Consultez toujours un professionnel de santé.
-#     </p>
-# </div>
-# """, unsafe_allow_html=True)
-
-"""
-DiabetAI Pro - Interface web moderne pour la prédiction de diabète
-Version 3.0 - Système de seuil pour redirection médicale urgente
-Seuil: 70% - Si probabilité ≥ 70%, redirection urgente vers docteur
-"""
 import streamlit as st
 import requests
-import json
 import plotly.graph_objects as go
-import plotly.express as px
 from datetime import datetime
 
-# ===============================
+# ═══════════════════════════════════════════
 # CONFIGURATION
-# ===============================
+# ═══════════════════════════════════════════
 st.set_page_config(
     page_title="DiabetAI Pro",
-    page_icon="🏥",
+    page_icon="https://em-content.zobj.net/source/apple/391/hospital_1f3e5.png",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="collapsed",
 )
 
-# SEUIL CRITIQUE POUR REDIRECTION URGENTE
-URGENCY_THRESHOLD = 0.70  # 70% - Au-dessus = URGENCE docteur
+API_URL = "http://serving-api:8080"
 
-# ===============================
-# CSS CUSTOM
-# ===============================
+# ═══════════════════════════════════════════
+# CSS — DESIGN MEDICAL MODERNE
+# ═══════════════════════════════════════════
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    
-    .main {
-        font-family: 'Inter', sans-serif;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        padding: 2rem;
-    }
-    
-    .stApp {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    }
-    
-    .header-container {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        border-radius: 20px;
-        padding: 2rem;
-        margin-bottom: 2rem;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-        text-align: center;
-    }
-    
-    .main-title {
-        font-size: 3rem;
-        font-weight: 700;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 0.5rem;
-    }
-    
-    .subtitle {
-        color: #64748b;
-        font-size: 1.1rem;
-        margin-top: 0;
-    }
-    
-    .card {
-        background: white;
-        border-radius: 15px;
-        padding: 1.5rem;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
-        margin-bottom: 1.5rem;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-    
-    .card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
-    }
-    
-    .result-card-critical {
-        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-        color: white;
-        border-radius: 20px;
-        padding: 2.5rem;
-        box-shadow: 0 10px 50px rgba(220, 38, 38, 0.4);
-        animation: pulse-critical 1.5s ease-in-out infinite;
-        border: 3px solid white;
-    }
-    
-    .result-card-warning {
-        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-        color: white;
-        border-radius: 20px;
-        padding: 2rem;
-        box-shadow: 0 10px 40px rgba(245, 158, 11, 0.3);
-        animation: slideIn 0.5s ease;
-    }
-    
-    .result-card-success {
-        background: linear-gradient(135deg, #51cf66 0%, #37b24d 100%);
-        color: white;
-        border-radius: 20px;
-        padding: 2rem;
-        box-shadow: 0 10px 40px rgba(81, 207, 102, 0.3);
-        animation: slideIn 0.5s ease;
-    }
-    
-    .urgent-banner {
-        background: #dc2626;
-        color: white;
-        padding: 1.5rem;
-        border-radius: 15px;
-        margin-top: 1.5rem;
-        border: 3px solid white;
-        animation: pulse-critical 2s ease-in-out infinite;
-    }
-    
-    .doctor-button {
-        background: white;
-        color: #dc2626;
-        border: none;
-        border-radius: 12px;
-        padding: 1.2rem 2.5rem;
-        font-weight: 700;
-        font-size: 1.2rem;
-        margin: 0.5rem;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        display: inline-block;
-        text-decoration: none;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    }
-    
-    .doctor-button:hover {
-        transform: scale(1.08);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-    }
-    
-    .health-indicator {
-        display: inline-block;
-        padding: 0.3rem 0.8rem;
-        border-radius: 20px;
-        font-weight: 600;
-        font-size: 0.85rem;
-        margin-left: 0.5rem;
-    }
-    
-    .indicator-normal {
-        background: #d3f9d8;
-        color: #2b8a3e;
-    }
-    
-    .indicator-warning {
-        background: #fff3bf;
-        color: #e67700;
-    }
-    
-    .indicator-danger {
-        background: #ffe3e3;
-        color: #c92a2a;
-    }
-    
-    @keyframes slideIn {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-    
-    @keyframes pulse-critical {
-        0%, 100% {
-            transform: scale(1);
-            box-shadow: 0 10px 50px rgba(220, 38, 38, 0.4);
-        }
-        50% {
-            transform: scale(1.02);
-            box-shadow: 0 15px 60px rgba(220, 38, 38, 0.6);
-        }
-    }
-    
-    .threshold-info {
-        background: rgba(255, 255, 255, 0.95);
-        padding: 1rem;
-        border-radius: 10px;
-        border-left: 4px solid #667eea;
-        margin-bottom: 1rem;
-    }
-    
-    .stButton > button {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        border: none;
-        border-radius: 12px;
-        padding: 0.75rem 2rem;
-        font-weight: 600;
-        font-size: 1rem;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-    }
-    
-    .stButton > button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
-    }
-    
-    .stNumberInput > div > div > input,
-    .stSlider > div > div > div {
-        border-radius: 10px;
-        border: 2px solid #e2e8f0;
-        transition: border-color 0.3s ease;
-    }
-    
-    .stNumberInput > div > div > input:focus {
-        border-color: #667eea;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-    }
-    
-    #MainMenu {visibility: hidden;}
-    footer {visibility: hidden;}
-    header {visibility: hidden;}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; }
+
+.stApp {
+    background: #f0f4f8;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+section[data-testid="stSidebar"] { display: none; }
+#MainMenu, footer, header { visibility: hidden; }
+
+/* ── Streamlit overrides ── */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 0;
+    background: white;
+    border-radius: 16px;
+    padding: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    margin-bottom: 1.5rem;
+}
+.stTabs [data-baseweb="tab"] {
+    border-radius: 12px;
+    padding: 12px 28px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #64748b;
+    background: transparent;
+    border: none;
+    transition: all 0.25s ease;
+}
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
+    color: white !important;
+    box-shadow: 0 4px 12px rgba(14,165,233,0.35);
+}
+.stTabs [data-baseweb="tab-panel"] { padding: 0; }
+.stTabs [data-baseweb="tab-highlight"] { display: none; }
+.stTabs [data-baseweb="tab-border"] { display: none; }
+
+/* Button */
+.stButton > button {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 14px !important;
+    padding: 14px 32px !important;
+    font-weight: 700 !important;
+    font-size: 1rem !important;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 16px rgba(14,165,233,0.35);
+    transition: all 0.3s ease !important;
+}
+.stButton > button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 24px rgba(14,165,233,0.45) !important;
+}
+.stButton > button:active {
+    transform: translateY(0) !important;
+}
+
+/* Number inputs */
+.stNumberInput > div > div > input {
+    border-radius: 12px !important;
+    border: 2px solid #e2e8f0 !important;
+    padding: 10px 14px !important;
+    font-size: 0.95rem !important;
+    transition: border-color 0.2s ease !important;
+}
+.stNumberInput > div > div > input:focus {
+    border-color: #0ea5e9 !important;
+    box-shadow: 0 0 0 3px rgba(14,165,233,0.12) !important;
+}
+
+/* Slider */
+.stSlider [data-baseweb="slider"] [role="slider"] {
+    background: #0ea5e9 !important;
+    border: 3px solid white !important;
+    box-shadow: 0 2px 8px rgba(14,165,233,0.4) !important;
+}
+
+/* Select / Radio */
+.stRadio > div { gap: 12px; }
+.stRadio label {
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 18px !important;
+    transition: all 0.2s ease;
+}
+
+/* ── Custom classes ── */
+.hero {
+    background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 40%, #0ea5e9 100%);
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(12,74,110,0.3);
+}
+.hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.08) 0%, transparent 60%),
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.05) 0%, transparent 40%);
+    pointer-events: none;
+}
+.hero h1 {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: white;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.03em;
+    position: relative;
+}
+.hero p {
+    color: rgba(255,255,255,0.8);
+    font-size: 1.05rem;
+    margin: 0;
+    font-weight: 400;
+    position: relative;
+}
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.95);
+    font-weight: 500;
+    margin-bottom: 16px;
+    position: relative;
+}
+
+/* Cards */
+.med-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.8rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04);
+    margin-bottom: 1rem;
+    border: 1px solid rgba(226,232,240,0.8);
+    transition: box-shadow 0.3s ease;
+}
+.med-card:hover {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.08);
+}
+.med-card h3 {
+    margin: 0 0 6px 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0c4a6e;
+}
+.med-card .card-sub {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    margin: 0 0 20px 0;
+}
+
+/* Health badges */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.01em;
+}
+.badge-ok { background: #dcfce7; color: #166534; }
+.badge-warn { background: #fef3c7; color: #92400e; }
+.badge-bad { background: #fee2e2; color: #991b1b; }
+
+/* Results — 4 niveaux */
+.result-card {
+    border-radius: 20px;
+    padding: 2rem;
+    text-align: center;
+    animation: resultIn 0.5s ease;
+    position: relative;
+    overflow: hidden;
+}
+.result-card::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -20%;
+    width: 200px;
+    height: 200px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.result-card h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.8rem;
+    font-weight: 800;
+    position: relative;
+}
+.result-card p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 0.95rem;
+    position: relative;
+}
+.result-card .result-emoji {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    display: block;
+    position: relative;
+}
+
+.result-safe {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    box-shadow: 0 12px 40px rgba(16,185,129,0.3);
+}
+.result-low {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    color: white;
+    box-shadow: 0 12px 40px rgba(14,165,233,0.3);
+}
+.result-moderate {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: white;
+    box-shadow: 0 12px 40px rgba(245,158,11,0.3);
+}
+.result-high {
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    color: white;
+    box-shadow: 0 12px 40px rgba(239,68,68,0.3);
+}
+
+/* Encouragement card */
+.encourage-card {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border: 2px solid #6ee7b7;
+    border-radius: 20px;
+    padding: 1.8rem;
+    margin: 1rem 0;
+}
+.encourage-card h4 {
+    color: #065f46;
+    margin: 0 0 10px 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+.encourage-card p {
+    color: #047857;
+    margin: 0 0 6px 0;
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+.encourage-card .tips-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+}
+.encourage-card .tip-item {
+    background: rgba(255,255,255,0.7);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: #065f46;
+    font-weight: 500;
+}
+.encourage-card .tip-icon {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+/* Warning moderate */
+.alert-moderate {
+    background: #fffbeb;
+    border: 2px solid #fde68a;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+}
+.alert-moderate h4 {
+    color: #92400e;
+    margin: 0 0 8px 0;
+    font-size: 1.05rem;
+}
+.alert-moderate p {
+    color: #78350f;
+    margin: 0 0 12px 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+.alert-moderate .btn-moderate {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f59e0b;
+    color: white !important;
+    text-decoration: none;
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(245,158,11,0.3);
+}
+.alert-moderate .btn-moderate:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(245,158,11,0.4);
+}
+
+/* Severity bar */
+.severity-bar {
+    display: flex;
+    gap: 4px;
+    margin: 16px 0 8px 0;
+    height: 8px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.severity-bar .seg {
+    flex: 1;
+    border-radius: 4px;
+    transition: opacity 0.3s ease;
+}
+.severity-bar .seg-green { background: #10b981; }
+.severity-bar .seg-blue { background: #0ea5e9; }
+.severity-bar .seg-orange { background: #f59e0b; }
+.severity-bar .seg-red { background: #ef4444; }
+.severity-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: #94a3b8;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+/* Metric cards */
+.metric-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 1rem 0;
+}
+.metric-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.2rem;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+}
+.metric-card .metric-label {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+}
+.metric-card .metric-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #0c4a6e;
+}
+.metric-card .metric-sub {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+/* Alert card */
+.alert-urgent {
+    background: #fef2f2;
+    border: 2px solid #fecaca;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+}
+.alert-urgent h4 {
+    color: #991b1b;
+    margin: 0 0 8px 0;
+    font-size: 1.05rem;
+}
+.alert-urgent p {
+    color: #7f1d1d;
+    margin: 0 0 12px 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+.alert-urgent .btn-urgent {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ef4444;
+    color: white !important;
+    text-decoration: none;
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(239,68,68,0.3);
+}
+.alert-urgent .btn-urgent:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(239,68,68,0.4);
+}
+.contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0;
+}
+.contact-item {
+    background: white;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    color: #991b1b;
+    font-weight: 500;
+}
+
+/* Recommendation */
+.reco-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #f0f9ff;
+    border-left: 4px solid #0ea5e9;
+    border-radius: 0 12px 12px 0;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+}
+.reco-item .reco-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.reco-item .reco-text {
+    font-size: 0.9rem;
+    color: #0c4a6e;
+    line-height: 1.5;
+}
+.reco-item .reco-text strong { color: #0369a1; }
+
+/* History */
+.history-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.2s ease;
+}
+.history-item:last-child { border-bottom: none; }
+.history-item:hover { background: #f8fafc; }
+.history-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.history-dot.safe { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.4); }
+.history-dot.danger { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.4); }
+.history-info { flex: 1; }
+.history-info .history-time {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    font-weight: 500;
+}
+.history-info .history-status {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+.history-info .history-detail {
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+/* Feedback */
+.feedback-success {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border: 1px solid #a7f3d0;
+    border-radius: 14px;
+    padding: 1.2rem;
+    text-align: center;
+    color: #065f46;
+    font-weight: 600;
+}
+
+/* Footer */
+.app-footer {
+    text-align: center;
+    padding: 2rem 0 1rem 0;
+    color: #94a3b8;
+    font-size: 0.8rem;
+    line-height: 1.8;
+}
+.app-footer a { color: #0ea5e9; text-decoration: none; }
+
+/* Info grid */
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+}
+.info-item {
+    background: #f0f9ff;
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid #e0f2fe;
+}
+.info-item .info-label {
+    font-size: 0.75rem;
+    color: #0369a1;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+}
+.info-item .info-val {
+    font-size: 0.9rem;
+    color: #0c4a6e;
+    font-weight: 500;
+}
+
+/* About — Architecture */
+.archi-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 20px 0 12px 0;
+}
+.archi-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 18px;
+    background: #f0f9ff;
+    border-radius: 14px;
+    border: 1px solid #e0f2fe;
+    min-width: 110px;
+    text-align: center;
+    transition: transform 0.2s ease;
+}
+.archi-step:hover { transform: translateY(-2px); }
+.archi-step .archi-icon { font-size: 1.6rem; }
+.archi-step .archi-name {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0c4a6e;
+}
+.archi-step .archi-desc {
+    font-size: 0.7rem;
+    color: #64748b;
+    line-height: 1.3;
+}
+.archi-arrow {
+    font-size: 1.3rem;
+    color: #94a3b8;
+    padding: 0 4px;
+    flex-shrink: 0;
+}
+
+/* Threshold table */
+.threshold-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 16px 0;
+    font-size: 0.88rem;
+}
+.threshold-table th {
+    background: #0c4a6e;
+    color: white;
+    font-weight: 600;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.threshold-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+.threshold-table tr:last-child td { border-bottom: none; }
+.threshold-table tr:nth-child(even) td { background: #f8fafc; }
+.threshold-table .level-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+/* Team grid */
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+.team-item {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid #bae6fd;
+}
+.team-item .team-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #0ea5e9;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+    margin: 0 auto 10px auto;
+}
+.team-item .team-name {
+    font-weight: 700;
+    color: #0c4a6e;
+    font-size: 0.9rem;
+}
+.team-item .team-role {
+    font-size: 0.78rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+/* Disclaimer */
+.disclaimer-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+.disclaimer-box .disc-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+.disclaimer-box .disc-text { font-size: 0.88rem; color: #78350f; line-height: 1.6; }
+
+/* Animations */
+@keyframes resultIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
 </style>
 """, unsafe_allow_html=True)
 
-# URL de l'API
-API_URL = "http://serving-api:8080"
 
-# Initialiser l'historique
-if 'history' not in st.session_state:
-    st.session_state['history'] = []
-
-# ===============================
+# ═══════════════════════════════════════════
 # FONCTIONS UTILITAIRES
-# ===============================
-def get_health_indicator(value, param_name):
-    """Retourne un indicateur de santé"""
-    ranges = {
-        'Glucose': {'normal': (70, 140), 'warning': (140, 180), 'danger': (180, 300)},
-        'BloodPressure': {'normal': (60, 90), 'warning': (90, 110), 'danger': (110, 200)},
-        'BMI': {'normal': (18.5, 25), 'warning': (25, 30), 'danger': (30, 70)},
-        'Age': {'normal': (0, 45), 'warning': (45, 60), 'danger': (60, 120)},
-        'Insulin': {'normal': (16, 166), 'warning': (166, 300), 'danger': (300, 1000)},
+# ═══════════════════════════════════════════
+def health_badge(value, param):
+    """Retourne le HTML d'un badge de sante."""
+    thresholds = {
+        "Glucose":       {"ok": (70, 140),   "warn": (140, 180)},
+        "BloodPressure": {"ok": (60, 90),    "warn": (90, 110)},
+        "BMI":           {"ok": (18.5, 25),  "warn": (25, 30)},
+        "Insulin":       {"ok": (16, 166),   "warn": (166, 300)},
+        "Age":           {"ok": (0, 45),     "warn": (45, 60)},
     }
-    
-    if param_name not in ranges:
-        return "normal", "Normal"
-    
-    r = ranges[param_name]
-    
-    if r['normal'][0] <= value <= r['normal'][1]:
-        return "normal", "✅ Normal"
-    elif r['warning'][0] < value <= r['warning'][1]:
-        return "warning", "⚠️ Attention"
-    else:
-        return "danger", "🚨 Élevé"
+    if param not in thresholds:
+        return ""
+    t = thresholds[param]
+    if t["ok"][0] <= value <= t["ok"][1]:
+        return '<span class="badge badge-ok">Normal</span>'
+    if t["warn"][0] < value <= t["warn"][1]:
+        return '<span class="badge badge-warn">Attention</span>'
+    return '<span class="badge badge-bad">Critique</span>'
 
-def get_recommendations(input_data, prediction):
-    """Génère des recommandations personnalisées"""
-    recommendations = []
-    
-    if input_data['Glucose'] > 140:
-        recommendations.append("🩸 **Glucose élevé**: Réduisez les sucres raffinés et consultez un médecin")
-    
-    if input_data['BMI'] > 30:
-        recommendations.append("⚖️ **BMI élevé**: Adoptez une alimentation équilibrée et faites de l'exercice régulier")
-    
-    if input_data['BloodPressure'] > 90:
-        recommendations.append("💓 **Pression élevée**: Réduisez le sel, gérez le stress et consultez votre médecin")
-    
-    if input_data['Age'] > 45 and prediction == 1:
-        recommendations.append("🎂 **Facteur d'âge**: Surveillance médicale recommandée (risque accru)")
-    
-    if input_data['Insulin'] > 200:
-        recommendations.append("💉 **Insuline élevée**: Consultez un endocrinologue pour évaluation")
-    
-    if not recommendations:
-        recommendations.append("💚 **Valeurs normales**: Maintenez votre mode de vie sain")
-    
-    return recommendations
 
-def get_risk_level(probability):
-    """Détermine le niveau de risque selon la probabilité"""
-    if probability >= URGENCY_THRESHOLD:
-        return "CRITICAL", "🚨 URGENCE MÉDICALE"
-    elif probability >= 0.50:
-        return "WARNING", "⚠️ ATTENTION - Surveillance requise"
-    elif probability >= 0.30:
-        return "MODERATE", "💛 Risque modéré - Vigilance"
-    else:
-        return "LOW", "✅ Risque faible"
+def get_recommendations(data, prediction, probability=0.0):
+    """Genere des recommandations personnalisees basees sur les valeurs et le seuil."""
+    recs = []
+    pct = probability * 100
 
-# ===============================
+    if data["Glucose"] > 140:
+        recs.append(("drop", "<strong>Glucose eleve</strong> : Reduisez les sucres raffines, privilegiez les fibres et consultez votre medecin pour un suivi glycemique."))
+    if data["BMI"] > 30:
+        recs.append(("heart", "<strong>IMC eleve</strong> : Adoptez une alimentation equilibree et une activite physique reguliere (30 min/jour minimum)."))
+    elif data["BMI"] > 25:
+        recs.append(("scale", "<strong>Surpoids</strong> : Attention a l'equilibre alimentaire. Favorisez les legumes, les proteines maigres et l'hydratation."))
+    if data["BloodPressure"] > 90:
+        recs.append(("activity", "<strong>Tension elevee</strong> : Reduisez le sel, gerez le stress et consultez votre medecin traitant."))
+    if data["Insulin"] > 200:
+        recs.append(("syringe", "<strong>Insuline elevee</strong> : Consultez un endocrinologue pour evaluation approfondie."))
+    if data["Age"] > 45 and pct >= 30:
+        recs.append(("calendar", "<strong>Facteur d'age</strong> : Apres 45 ans le risque augmente, un suivi medical annuel est recommande."))
+
+    # Threshold-specific recommendations
+    if pct >= 70:
+        recs.append(("syringe", "<strong>Urgence medicale</strong> : Prenez rendez-vous avec un endocrinologue ou diabetologue le plus tot possible via <a href='https://www.doctolib.fr/endocrinologue' target='_blank' style='color:#0369a1;text-decoration:underline;'>Doctolib</a>."))
+    elif pct >= 50:
+        recs.append(("calendar", "<strong>Bilan recommande</strong> : Planifiez une consultation chez votre medecin traitant dans les 2 semaines pour un bilan glycemique complet."))
+    elif pct >= 30:
+        recs.append(("check", "<strong>Surveillance</strong> : Effectuez un controle glycemique lors de votre prochaine visite chez le medecin."))
+
+    if not recs:
+        recs.append(("check", "<strong>Tout est en ordre</strong> : Vos parametres sont excellents. Continuez votre mode de vie sain, gardez une alimentation equilibree et restez actif !"))
+    return recs
+
+
+RECO_ICONS = {
+    "drop": "\U0001FA78",
+    "heart": "\u2764\ufe0f",
+    "scale": "\u2696\ufe0f",
+    "activity": "\U0001F4C8",
+    "syringe": "\U0001F489",
+    "calendar": "\U0001F4C5",
+    "check": "\u2705",
+}
+
+
+def build_gauge(probability):
+    """Construit la jauge de risque Plotly."""
+    fig = go.Figure(go.Indicator(
+        mode="gauge+number",
+        value=probability * 100,
+        number={"suffix": "%", "font": {"size": 42, "color": "#0c4a6e", "family": "Inter"}},
+        domain={"x": [0, 1], "y": [0, 1]},
+        gauge={
+            "axis": {"range": [0, 100], "tickwidth": 0, "tickcolor": "rgba(0,0,0,0)"},
+            "bar": {"color": "#0ea5e9", "thickness": 0.3},
+            "bgcolor": "#f1f5f9",
+            "borderwidth": 0,
+            "steps": [
+                {"range": [0, 30], "color": "#dcfce7"},
+                {"range": [30, 60], "color": "#fef3c7"},
+                {"range": [60, 100], "color": "#fee2e2"},
+            ],
+            "threshold": {
+                "line": {"color": "#ef4444", "width": 3},
+                "thickness": 0.8,
+                "value": probability * 100,
+            },
+        },
+    ))
+    fig.update_layout(
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"family": "Inter"},
+        height=260,
+        margin=dict(t=30, b=10, l=30, r=30),
+    )
+    return fig
+
+
+def build_radar(data):
+    """Construit le radar de comparaison patient vs normales."""
+    labels = ["Glucose", "Tension", "IMC", "Insuline", "Age"]
+    maxes = [300, 200, 70, 1000, 120]
+    patient_vals = [
+        data["Glucose"],
+        data["BloodPressure"],
+        data["BMI"],
+        data["Insulin"],
+        data["Age"],
+    ]
+    normal_vals = [105, 75, 22, 90, 35]
+
+    patient_norm = [(v / m) * 100 for v, m in zip(patient_vals, maxes)]
+    normal_norm = [(v / m) * 100 for v, m in zip(normal_vals, maxes)]
+
+    fig = go.Figure()
+    fig.add_trace(go.Scatterpolar(
+        r=patient_norm + [patient_norm[0]],
+        theta=labels + [labels[0]],
+        fill="toself",
+        name="Patient",
+        fillcolor="rgba(14,165,233,0.15)",
+        line=dict(color="#0ea5e9", width=2.5),
+    ))
+    fig.add_trace(go.Scatterpolar(
+        r=normal_norm + [normal_norm[0]],
+        theta=labels + [labels[0]],
+        fill="toself",
+        name="Normales",
+        fillcolor="rgba(16,185,129,0.1)",
+        line=dict(color="#10b981", width=2, dash="dot"),
+    ))
+    fig.update_layout(
+        polar=dict(
+            bgcolor="rgba(0,0,0,0)",
+            radialaxis=dict(visible=True, range=[0, 100], showticklabels=False, gridcolor="#e2e8f0"),
+            angularaxis=dict(gridcolor="#e2e8f0", linecolor="#e2e8f0"),
+        ),
+        showlegend=True,
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=-0.15,
+            xanchor="center",
+            x=0.5,
+            font=dict(size=12),
+        ),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"family": "Inter", "color": "#334155"},
+        height=380,
+        margin=dict(t=40, b=60, l=60, r=60),
+    )
+    return fig
+
+
+# ═══════════════════════════════════════════
+# SESSION STATE
+# ═══════════════════════════════════════════
+if "history" not in st.session_state:
+    st.session_state["history"] = []
+
+# ═══════════════════════════════════════════
 # HEADER
-# ===============================
-col_title, col_info = st.columns([5, 1])
+# ═══════════════════════════════════════════
+st.markdown("""
+<div class="hero">
+    <div class="hero-badge">IA Medicale &middot; v2.5</div>
+    <h1>DiabetAI Pro</h1>
+    <p>Systeme de prediction intelligent du risque de diabete</p>
+</div>
+""", unsafe_allow_html=True)
 
-with col_title:
+
+# ═══════════════════════════════════════════
+# API STATUS (discret)
+# ═══════════════════════════════════════════
+try:
+    _health = requests.get(f"{API_URL}/health", timeout=2)
+    api_ok = _health.status_code == 200
+except Exception:
+    api_ok = False
+
+
+# ═══════════════════════════════════════════
+# ONGLETS
+# ═══════════════════════════════════════════
+tab_analyse, tab_history, tab_feedback, tab_about = st.tabs([
+    "Analyse",
+    "Historique",
+    "Feedback",
+    "A propos",
+])
+
+
+# ─────────────────────────────────────
+# TAB 1 — ANALYSE PATIENT
+# ─────────────────────────────────────
+with tab_analyse:
+
+    # -- Formulaire --
     st.markdown("""
-    <div class="header-container">
-        <h1 class="main-title">🏥 DiabetAI Pro</h1>
-        <p class="subtitle">Système de prédiction intelligent avec seuil d'urgence médicale</p>
+    <div class="med-card">
+        <h3>Donnees du patient</h3>
+        <p class="card-sub">Renseignez les parametres cliniques pour obtenir une analyse</p>
     </div>
     """, unsafe_allow_html=True)
 
-with col_info:
-    st.markdown("<br>", unsafe_allow_html=True)
-    if st.button("ℹ️ À propos", key="info_button"):
-        st.session_state['show_info'] = not st.session_state.get('show_info', False)
+    col_left, col_right = st.columns(2, gap="large")
 
-# Modal info
-if st.session_state.get('show_info', False):
-    with st.expander("📚 Informations sur le système", expanded=True):
-        st.markdown(f"""
-        ### 🎯 DiabetAI Pro v3.0 - Système avec Seuil d'Urgence
-        
-        #### 🚨 Seuil Critique: {URGENCY_THRESHOLD*100}%
-        
-        **Logique de redirection:**
-        - **Probabilité ≥ {URGENCY_THRESHOLD*100}%** → 🚨 URGENCE - Consultation immédiate
-        - **50% ≤ Probabilité < {URGENCY_THRESHOLD*100}%** → ⚠️ ATTENTION - Consultation recommandée  
-        - **Probabilité < 50%** → ✅ Risque faible - Suivi normal
-        
-        #### 🤖 Technologie
-        - **Modèle**: Random Forest Classifier
-        - **Preprocessing**: StandardScaler + PCA (5 composantes)
-        - **Seuil d'urgence**: {URGENCY_THRESHOLD*100}% (configurable)
-        
-        #### 🏥 Actions selon le risque
-        - **≥ {URGENCY_THRESHOLD*100}%**: Redirection urgente avec numéros d'urgence
-        - **< {URGENCY_THRESHOLD*100}%**: Recommandations personnalisées
-        
-        ---
-        **Version 3.0** | Seuil d'urgence médicale activé
-        """)
+    with col_left:
+        st.markdown("##### Donnees cliniques")
 
-# Vérification API
-try:
-    health_response = requests.get(f"{API_URL}/health", timeout=2)
-    if health_response.status_code == 200:
-        st.markdown("""
-        <div style="background: #d3f9d8; color: #2b8a3e; padding: 1rem; border-radius: 10px; text-align: center; margin-bottom: 1rem;">
-            <strong>✅ API connectée et opérationnelle</strong>
-        </div>
-        """, unsafe_allow_html=True)
-    else:
-        st.error("❌ Problème de connexion à l'API")
-except:
-    st.error("❌ API non disponible. Démarrez le conteneur serving-api")
+        pregnancies = st.number_input(
+            "Nombre de grossesses",
+            min_value=0, max_value=20, value=1, step=1,
+            help="Nombre de fois enceinte",
+        )
 
-# Afficher le seuil
-st.markdown(f"""
-<div class="threshold-info">
-    <strong>🎯 Seuil d'urgence configuré: {URGENCY_THRESHOLD*100}%</strong><br>
-    <small>Au-dessus de ce seuil, une redirection médicale urgente est déclenchée</small>
-</div>
-""", unsafe_allow_html=True)
+        glucose = st.number_input(
+            "Glucose (mg/dL)",
+            min_value=0, max_value=300, value=120, step=1,
+            help="Concentration de glucose plasmatique a jeun",
+        )
+        st.markdown(health_badge(glucose, "Glucose"), unsafe_allow_html=True)
 
-# ===============================
-# FORMULAIRE
-# ===============================
-st.markdown("""
-<div class="card">
-    <h2 style="color: #667eea; margin-top: 0;">👤 Informations du Patient</h2>
-    <p style="color: #64748b;">Saisissez les données médicales pour obtenir une analyse</p>
-</div>
-""", unsafe_allow_html=True)
+        blood_pressure = st.number_input(
+            "Pression arterielle (mm Hg)",
+            min_value=0, max_value=200, value=70, step=1,
+            help="Pression arterielle diastolique",
+        )
+        st.markdown(health_badge(blood_pressure, "BloodPressure"), unsafe_allow_html=True)
 
-col1, col2 = st.columns(2)
+        skin_thickness = st.number_input(
+            "Epaisseur de la peau (mm)",
+            min_value=0, max_value=100, value=20, step=1,
+            help="Epaisseur du pli cutane du triceps",
+        )
 
-with col1:
-    st.markdown("#### 📋 Données cliniques")
-    
-    pregnancies = st.number_input(
-        "🤰 Nombre de grossesses", 
-        min_value=0, max_value=20, value=1, step=1
-    )
-    
-    glucose = st.number_input(
-        "🩸 Glucose (mg/dL)", 
-        min_value=0, max_value=300, value=120, step=1
-    )
-    glucose_status, glucose_label = get_health_indicator(glucose, 'Glucose')
-    st.markdown(f'<span class="health-indicator indicator-{glucose_status}">{glucose_label}</span>', unsafe_allow_html=True)
-    
-    blood_pressure = st.number_input(
-        "💓 Pression artérielle (mm Hg)", 
-        min_value=0, max_value=200, value=70, step=1
-    )
-    bp_status, bp_label = get_health_indicator(blood_pressure, 'BloodPressure')
-    st.markdown(f'<span class="health-indicator indicator-{bp_status}">{bp_label}</span>', unsafe_allow_html=True)
-    
-    skin_thickness = st.number_input(
-        "📏 Épaisseur de la peau (mm)", 
-        min_value=0, max_value=100, value=20, step=1
-    )
+    with col_right:
+        st.markdown("##### Donnees biometriques")
 
-with col2:
-    st.markdown("#### 🔬 Données biométriques")
-    
-    insulin = st.number_input(
-        "💉 Insuline (μU/mL)", 
-        min_value=0, max_value=1000, value=80, step=1
-    )
-    insulin_status, insulin_label = get_health_indicator(insulin, 'Insulin')
-    st.markdown(f'<span class="health-indicator indicator-{insulin_status}">{insulin_label}</span>', unsafe_allow_html=True)
-    
-    bmi = st.number_input(
-        "⚖️ BMI", 
-        min_value=0.0, max_value=70.0, value=25.0, step=0.1
-    )
-    bmi_status, bmi_label = get_health_indicator(bmi, 'BMI')
-    st.markdown(f'<span class="health-indicator indicator-{bmi_status}">{bmi_label}</span>', unsafe_allow_html=True)
-    
-    st.markdown("🧬 **Fonction de pedigree du diabète**")
-    dpf = st.text_input(
-        "Valeur (0.000 - 3.000)",
-        value="0.500",
-        key="dpf_input"
-    )
-    dpf_slider = st.slider(
-        "Ou utilisez le slider",
-        min_value=0.000,
-        max_value=3.000,
-        value=0.500,
-        step=0.001,
-        format="%.3f",
-        key="dpf_slider"
-    )
-    
-    try:
-        dpf_value = float(dpf) if dpf else dpf_slider
-        if dpf_value < 0 or dpf_value > 3:
-            dpf_value = 0.5
-    except:
-        dpf_value = dpf_slider
-    
-    age = st.number_input(
-        "🎂 Âge (années)", 
-        min_value=1, max_value=120, value=30, step=1
-    )
-    age_status, age_label = get_health_indicator(age, 'Age')
-    st.markdown(f'<span class="health-indicator indicator-{age_status}">{age_label}</span>', unsafe_allow_html=True)
+        insulin = st.number_input(
+            "Insuline (uU/mL)",
+            min_value=0, max_value=1000, value=80, step=1,
+            help="Insuline serique 2h apres glucose",
+        )
+        st.markdown(health_badge(insulin, "Insulin"), unsafe_allow_html=True)
 
-# Bouton prédiction
-st.markdown("<br>", unsafe_allow_html=True)
-col_btn1, col_btn2, col_btn3 = st.columns([1, 2, 1])
-with col_btn2:
-    predict_button = st.button("🔮 ANALYSER LE RISQUE", type="primary", use_container_width=True)
+        bmi = st.number_input(
+            "IMC (kg/m2)",
+            min_value=0.0, max_value=70.0, value=25.0, step=0.1,
+            help="Indice de masse corporelle",
+        )
+        st.markdown(health_badge(bmi, "BMI"), unsafe_allow_html=True)
 
-# ===============================
-# TRAITEMENT PRÉDICTION
-# ===============================
-if predict_button:
-    input_data = {
-        "Pregnancies": float(pregnancies),
-        "Glucose": float(glucose),
-        "BloodPressure": float(blood_pressure),
-        "SkinThickness": float(skin_thickness),
-        "Insulin": float(insulin),
-        "BMI": float(bmi),
-        "DiabetesPedigreeFunction": float(dpf_value),
-        "Age": float(age)
-    }
-    
-    try:
-        with st.spinner("🔄 Analyse en cours..."):
-            response = requests.post(
-                f"{API_URL}/predict",
-                json=input_data,
-                timeout=10
-            )
-        
-        if response.status_code == 200:
+        dpf = st.slider(
+            "Score genetique (DPF)",
+            min_value=0.000, max_value=3.000, value=0.500, step=0.001,
+            format="%.3f",
+            help="Fonction de pedigree du diabete (0 - 3)",
+        )
+
+        age = st.number_input(
+            "Age (annees)",
+            min_value=1, max_value=120, value=30, step=1,
+        )
+        st.markdown(health_badge(age, "Age"), unsafe_allow_html=True)
+
+    # -- Bouton analyse --
+    st.markdown("")
+    predict_btn = st.button("ANALYSER LE RISQUE", use_container_width=True, type="primary")
+
+    # -- Traitement --
+    if predict_btn:
+        input_data = {
+            "Pregnancies": float(pregnancies),
+            "Glucose": float(glucose),
+            "BloodPressure": float(blood_pressure),
+            "SkinThickness": float(skin_thickness),
+            "Insulin": float(insulin),
+            "BMI": float(bmi),
+            "DiabetesPedigreeFunction": float(dpf),
+            "Age": float(age),
+        }
+
+        if not api_ok:
+            st.error("L'API n'est pas disponible. Verifiez que le conteneur serving-api est demarre.")
+            st.stop()
+
+        try:
+            with st.spinner("Analyse en cours..."):
+                response = requests.post(f"{API_URL}/predict", json=input_data, timeout=10)
+
+            if response.status_code != 200:
+                st.error(f"Erreur de l'API : {response.text}")
+                st.stop()
+
             result = response.json()
-            
-            # Stocker
-            st.session_state['last_prediction'] = result['prediction']
-            st.session_state['last_input'] = input_data
-            st.session_state['last_probability'] = result['probability']
-            
-            # Historique
-            st.session_state['history'].append({
-                'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                'prediction': result['prediction'],
-                'probability': result['probability'],
-                'glucose': glucose,
-                'bmi': bmi
-            })
-            
-            st.markdown("<br>", unsafe_allow_html=True)
-            
-            # Déterminer le niveau de risque selon le SEUIL
-            probability = result['probability']
-            risk_level, risk_message = get_risk_level(probability)
-            
-            # Affichage selon le niveau de risque
-            if risk_level == "CRITICAL":
-                # URGENCE CRITIQUE
-                st.markdown(f"""
-                <div class="result-card-critical">
-                    <h1 style="margin-top: 0; font-size: 3rem;">🚨 {risk_message}</h1>
-                    <h2 style="margin-top: 1rem;">Probabilité de diabète: {probability:.1%}</h2>
-                    <p style="font-size: 1.3rem; margin-top: 1rem;">
-                        <strong>SEUIL D'URGENCE DÉPASSÉ ({URGENCY_THRESHOLD*100}%)</strong><br>
-                        Consultation médicale IMMÉDIATE requise
-                    </p>
-                </div>
-                """, unsafe_allow_html=True)
-                
-                # BANNER URGENCE
-                st.markdown('<div class="urgent-banner">', unsafe_allow_html=True)
-                st.markdown("## 🚑 REDIRECTION MÉDICALE URGENTE")
-                st.markdown(f"""
-                Votre probabilité de diabète ({probability:.1%}) dépasse le seuil critique de {URGENCY_THRESHOLD*100}%.  
-                **Il est IMPÉRATIF de consulter un professionnel de santé IMMÉDIATEMENT.**
-                """)
-                
-                st.markdown("### 📞 Contacts d'urgence:")
-                st.markdown("""
-                - **SAMU**: 15 (urgences vitales)  
-                - **SOS Médecins**: 3624 (24h/24)  
-                - **Médecin traitant**: Prenez RDV en urgence  
-                - **Pharmacie de garde**: 3237
-                """)
-                
-                col_btn1, col_btn2 = st.columns(2)
-                with col_btn1:
-                    st.markdown("""
-                    <a href="https://www.doctolib.fr/endocrinologue" target="_blank" class="doctor-button">
-                        🏥 RDV URGENT (Doctolib)
-                    </a>
-                    """, unsafe_allow_html=True)
-                
-                with col_btn2:
-                    st.markdown("""
-                    <a href="https://www.ameli.fr/assure/sante/urgence/numeros-urgence" target="_blank" class="doctor-button">
-                        📱 AUTRES URGENCES
-                    </a>
-                    """, unsafe_allow_html=True)
-                
-                st.markdown("---")
-                st.markdown("""
-                ⚡ **AGISSEZ MAINTENANT**: Le diabète non traité peut entraîner de graves complications.  
-                Plus tôt il est pris en charge, meilleurs sont les résultats.
-                """)
-                st.markdown('</div>', unsafe_allow_html=True)
-                
-            elif risk_level == "WARNING":
-                # ATTENTION
-                st.markdown(f"""
-                <div class="result-card-warning">
-                    <h1 style="margin-top: 0; font-size: 2.5rem;">⚠️ {risk_message}</h1>
-                    <h2>Probabilité de diabète: {probability:.1%}</h2>
-                    <p style="font-size: 1.1rem; margin-top: 1rem;">
-                        Consultation médicale recommandée dans les prochains jours
-                    </p>
-                </div>
-                """, unsafe_allow_html=True)
-                
-                st.info(f"""
-                🏥 **Recommandation**: Bien que le seuil d'urgence ({URGENCY_THRESHOLD*100}%) ne soit pas atteint,  
-                votre probabilité de {probability:.1%} justifie une consultation médicale.
-                
-                Prenez rendez-vous avec votre médecin traitant ou un endocrinologue.
-                """)
-                
+            prediction = result["prediction"]
+            probability = result["probability"]
+
+            # ── Determine severity level based on probability thresholds ──
+            pct = probability * 100
+            if pct < 30:
+                level = "safe"
+                level_label = "Risque faible"
+                level_emoji = "\u2705"
+                level_msg = "Excellente nouvelle ! Vos parametres sont dans les normes."
+                level_css = "result-safe"
+                level_verdict = "Sain"
+            elif pct < 50:
+                level = "low"
+                level_label = "Risque modere faible"
+                level_emoji = "\U0001F6C8"
+                level_msg = "Quelques parametres meritent votre attention. Restez vigilant."
+                level_css = "result-low"
+                level_verdict = "A surveiller"
+            elif pct < 70:
+                level = "moderate"
+                level_label = "Risque modere eleve"
+                level_emoji = "\u26A0\uFE0F"
+                level_msg = "Plusieurs indicateurs sont preoccupants. Consultez un medecin."
+                level_css = "result-moderate"
+                level_verdict = "Consultation recommandee"
             else:
-                # RISQUE FAIBLE
-                st.markdown(f"""
-                <div class="result-card-success">
-                    <h1 style="margin-top: 0; font-size: 2.5rem;">✅ {risk_message}</h1>
-                    <h2>Probabilité de diabète: {probability:.1%}</h2>
-                    <p style="font-size: 1.1rem; margin-top: 1rem;">
-                        Aucune intervention urgente requise
-                    </p>
-                </div>
-                """, unsafe_allow_html=True)
-                
-                if risk_level == "MODERATE":
-                    st.info("💛 Restez vigilant et maintenez un mode de vie sain. Un suivi régulier est recommandé.")
-                else:
-                    st.success("💚 Excellent! Continuez à maintenir votre mode de vie sain.")
-            
-            st.markdown("<br>", unsafe_allow_html=True)
-            
-            # Jauge + Métriques
-            col_gauge1, col_gauge2 = st.columns([2, 1])
-            
-            with col_gauge1:
-                fig = go.Figure(go.Indicator(
-                    mode = "gauge+number",
-                    value = probability * 100,
-                    domain = {'x': [0, 1], 'y': [0, 1]},
-                    title = {'text': "Niveau de Risque (%)", 'font': {'size': 24}},
-                    gauge = {
-                        'axis': {'range': [None, 100]},
-                        'bar': {'color': "#dc2626" if probability >= URGENCY_THRESHOLD else "#667eea"},
-                        'steps': [
-                            {'range': [0, 30], 'color': '#d3f9d8'},
-                            {'range': [30, 50], 'color': '#fff9db'},
-                            {'range': [50, URGENCY_THRESHOLD*100], 'color': '#fed7aa'},
-                            {'range': [URGENCY_THRESHOLD*100, 100], 'color': '#fecaca'}
-                        ],
-                        'threshold': {
-                            'line': {'color': "red", 'width': 6},
-                            'thickness': 0.85,
-                            'value': URGENCY_THRESHOLD*100
-                        }
-                    }
-                ))
-                
-                fig.update_layout(
-                    paper_bgcolor = "rgba(0,0,0,0)",
-                    height = 300
-                )
-                
-                st.plotly_chart(fig, use_container_width=True)
-            
-            with col_gauge2:
-                st.markdown("<br><br>", unsafe_allow_html=True)
-                st.metric(
-                    label="Probabilité",
-                    value=f"{probability:.1%}",
-                    delta=f"{probability*100 - URGENCY_THRESHOLD*100:.1f}% vs seuil"
-                )
-                st.metric(
-                    label="Niveau de risque",
-                    value=risk_level.title()
-                )
-                st.metric(
-                    label="Action requise",
-                    value="URGENTE" if probability >= URGENCY_THRESHOLD else "Normale"
-                )
-            
-            # Recommandations
-            st.markdown("<br>", unsafe_allow_html=True)
-            recommendations = get_recommendations(input_data, result['prediction'])
-            
-            st.markdown("""
-            <div class="card">
-                <h3 style="color: #667eea; margin-top: 0;">💡 Recommandations Personnalisées</h3>
+                level = "high"
+                level_label = "Risque eleve"
+                level_emoji = "\U0001F6A8"
+                level_msg = "Risque important detecte. Consultez un professionnel rapidement."
+                level_css = "result-high"
+                level_verdict = "Urgent"
+
+            # Save in session
+            st.session_state["last_result"] = result
+            st.session_state["last_input"] = input_data
+            st.session_state["history"].append({
+                "time": datetime.now().strftime("%d/%m %H:%M"),
+                "prediction": prediction,
+                "probability": probability,
+                "level": level,
+                "level_label": level_label,
+                "glucose": glucose,
+                "bmi": bmi,
+                "age": age,
+            })
+
+            # ── Result card ──
+            st.markdown("")
+            st.markdown(f"""
+            <div class="result-card {level_css}">
+                <span class="result-emoji">{level_emoji}</span>
+                <h2>{level_label}</h2>
+                <p>{level_msg}</p>
+                <p style="margin-top:10px; font-size:1.4rem; font-weight:800;">{probability:.1%}</p>
             </div>
             """, unsafe_allow_html=True)
-            
-            for rec in recommendations:
-                st.markdown(f"- {rec}")
-            
-            # Détails
-            with st.expander("🔍 Voir les détails techniques"):
-                st.json({
-                    "probability": probability,
-                    "prediction": result['prediction'],
-                    "risk_level": risk_level,
-                    "threshold": URGENCY_THRESHOLD,
-                    "urgent_care_needed": probability >= URGENCY_THRESHOLD
-                })
-        
-        else:
-            st.error(f"❌ Erreur: {response.text}")
-    
-    except Exception as e:
-        st.error(f"❌ Erreur: {str(e)}")
 
-# Historique
-if st.session_state.get('history') and len(st.session_state['history']) > 0:
-    st.markdown("<br><br>", unsafe_allow_html=True)
+            # ── Severity bar ──
+            opacities = {"safe": [1, 0.25, 0.25, 0.25], "low": [1, 1, 0.25, 0.25], "moderate": [1, 1, 1, 0.25], "high": [1, 1, 1, 1]}
+            ops = opacities[level]
+            st.markdown(f"""
+            <div class="severity-bar">
+                <div class="seg seg-green" style="opacity:{ops[0]}"></div>
+                <div class="seg seg-blue" style="opacity:{ops[1]}"></div>
+                <div class="seg seg-orange" style="opacity:{ops[2]}"></div>
+                <div class="seg seg-red" style="opacity:{ops[3]}"></div>
+            </div>
+            <div class="severity-labels">
+                <span>0% - Sain</span>
+                <span>30%</span>
+                <span>50%</span>
+                <span>70%</span>
+                <span>100% - Critique</span>
+            </div>
+            """, unsafe_allow_html=True)
+
+            # ── Metrics row ──
+            confidence = "Elevee" if probability > 0.8 or probability < 0.2 else ("Moyenne" if probability > 0.6 or probability < 0.4 else "Faible")
+            st.markdown(f"""
+            <div class="metric-row">
+                <div class="metric-card">
+                    <div class="metric-label">Probabilite</div>
+                    <div class="metric-value">{probability:.1%}</div>
+                    <div class="metric-sub">Score du modele</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Verdict</div>
+                    <div class="metric-value">{level_verdict}</div>
+                    <div class="metric-sub">{level_label}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Confiance</div>
+                    <div class="metric-value">{confidence}</div>
+                    <div class="metric-sub">Niveau de certitude</div>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            # ── Gauge + Radar ──
+            col_g, col_r = st.columns(2)
+            with col_g:
+                st.markdown('<div class="med-card"><h3>Jauge de risque</h3>', unsafe_allow_html=True)
+                st.plotly_chart(build_gauge(probability), use_container_width=True, config={"displayModeBar": False})
+                st.markdown("</div>", unsafe_allow_html=True)
+            with col_r:
+                st.markdown('<div class="med-card"><h3>Profil vs Normales</h3>', unsafe_allow_html=True)
+                st.plotly_chart(build_radar(input_data), use_container_width=True, config={"displayModeBar": False})
+                st.markdown("</div>", unsafe_allow_html=True)
+
+            # ── Recommendations ──
+            recs = get_recommendations(input_data, prediction, probability)
+            st.markdown('<div class="med-card"><h3>Recommandations personnalisees</h3><p class="card-sub">Basees sur vos resultats</p>', unsafe_allow_html=True)
+            for icon_key, text in recs:
+                icon = RECO_ICONS.get(icon_key, "")
+                st.markdown(f"""
+                <div class="reco-item">
+                    <span class="reco-icon">{icon}</span>
+                    <span class="reco-text">{text}</span>
+                </div>
+                """, unsafe_allow_html=True)
+            st.markdown("</div>", unsafe_allow_html=True)
+
+            # ── Level-based response ──
+            if level == "safe":
+                st.markdown("""
+                <div class="encourage-card">
+                    <h4>Felicitations, continuez comme ca !</h4>
+                    <p>
+                        Vos indicateurs de sante sont bons. Maintenez vos bonnes habitudes
+                        pour rester en forme et prevenir tout risque futur.
+                    </p>
+                    <div class="tips-grid">
+                        <div class="tip-item">
+                            <span class="tip-icon">\U0001F966</span>
+                            <span>5 fruits et legumes par jour</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">\U0001F3C3</span>
+                            <span>30 min d'activite physique / jour</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">\U0001F4A7</span>
+                            <span>1.5L d'eau par jour minimum</span>
+                        </div>
+                        <div class="tip-item">
+                            <span class="tip-icon">\U0001F634</span>
+                            <span>7 a 9h de sommeil par nuit</span>
+                        </div>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            elif level == "low":
+                st.markdown("""
+                <div class="encourage-card" style="background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #93c5fd;">
+                    <h4 style="color: #1e40af;">Restez vigilant, quelques points a surveiller</h4>
+                    <p style="color: #1e3a5f;">
+                        Vos resultats sont globalement corrects, mais certains parametres
+                        commencent a se rapprocher des seuils limites. Quelques ajustements
+                        dans votre mode de vie peuvent faire toute la difference.
+                    </p>
+                    <div class="tips-grid">
+                        <div class="tip-item" style="color: #1e40af;">
+                            <span class="tip-icon">\U0001F957</span>
+                            <span>Reduisez les sucres raffines</span>
+                        </div>
+                        <div class="tip-item" style="color: #1e40af;">
+                            <span class="tip-icon">\U0001FA7A</span>
+                            <span>Bilan sanguin annuel recommande</span>
+                        </div>
+                        <div class="tip-item" style="color: #1e40af;">
+                            <span class="tip-icon">\u2696\uFE0F</span>
+                            <span>Surveillez votre poids regulierement</span>
+                        </div>
+                        <div class="tip-item" style="color: #1e40af;">
+                            <span class="tip-icon">\U0001F9D8</span>
+                            <span>Gerez votre stress au quotidien</span>
+                        </div>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            elif level == "moderate":
+                st.markdown("""
+                <div class="alert-moderate">
+                    <h4>\u26A0\uFE0F Consultation medicale recommandee</h4>
+                    <p>
+                        Plusieurs de vos indicateurs depassent les seuils normaux. Nous vous
+                        recommandons de consulter votre medecin traitant pour un bilan complet.
+                        Un diagnostic precoce permet une prise en charge efficace.
+                    </p>
+                    <div class="contact-grid">
+                        <div class="contact-item" style="border-color: #fde68a; color: #92400e;">Medecin traitant &mdash; En priorite</div>
+                        <div class="contact-item" style="border-color: #fde68a; color: #92400e;">Pharmacie &mdash; Conseil de depistage</div>
+                    </div>
+                    <a href="https://www.doctolib.fr/medecin-generaliste" target="_blank" class="btn-moderate">
+                        Prendre RDV Medecin &rarr; Doctolib
+                    </a>
+                </div>
+                """, unsafe_allow_html=True)
+
+            else:  # high
+                st.markdown("""
+                <div class="alert-urgent">
+                    <h4>\U0001F6A8 Action medicale urgente recommandee</h4>
+                    <p>
+                        Le systeme a detecte un risque eleve de diabete. Il est fortement
+                        recommande de consulter un specialiste (endocrinologue ou diabetologue)
+                        dans les meilleurs delais pour un diagnostic complet et une prise en charge adaptee.
+                    </p>
+                    <div class="contact-grid">
+                        <div class="contact-item">SOS Medecins &mdash; 3624</div>
+                        <div class="contact-item">SAMU &mdash; 15</div>
+                        <div class="contact-item">Pharmacie de garde &mdash; 3237</div>
+                        <div class="contact-item">Medecin traitant</div>
+                    </div>
+                    <a href="https://www.doctolib.fr/endocrinologue" target="_blank" class="btn-urgent">
+                        RDV Endocrinologue &rarr; Doctolib
+                    </a>
+                    &nbsp;&nbsp;
+                    <a href="https://www.doctolib.fr/diabetologue" target="_blank" class="btn-urgent" style="background:#b91c1c;">
+                        RDV Diabetologue &rarr; Doctolib
+                    </a>
+                    &nbsp;&nbsp;
+                    <a href="https://www.ameli.fr/assure/sante/urgence/numeros-urgence" target="_blank" class="btn-urgent" style="background:#0ea5e9; box-shadow: 0 4px 12px rgba(14,165,233,0.3);">
+                        Numeros d'urgence
+                    </a>
+                </div>
+                """, unsafe_allow_html=True)
+
+            # ── Technical details ──
+            with st.expander("Voir les details techniques (JSON)"):
+                st.json(result)
+
+        except requests.exceptions.ConnectionError:
+            st.error("Impossible de contacter l'API. Verifiez que le conteneur est en cours d'execution.")
+        except Exception as e:
+            st.error(f"Erreur inattendue : {str(e)}")
+
+
+# ─────────────────────────────────────
+# TAB 2 — HISTORIQUE
+# ─────────────────────────────────────
+with tab_history:
     st.markdown("""
-    <div class="card">
-        <h3 style="color: #667eea; margin-top: 0;">📜 Historique de vos analyses</h3>
+    <div class="med-card">
+        <h3>Historique des analyses</h3>
+        <p class="card-sub">Vos 10 dernieres analyses sont conservees dans la session</p>
     </div>
     """, unsafe_allow_html=True)
-    
-    for entry in reversed(st.session_state['history'][-5:]):
-        col1, col2, col3, col4 = st.columns(4)
-        with col1:
-            st.write(f"🕐 {entry['timestamp']}")
-        with col2:
-            urgent = "🚨 URGENT" if entry['probability'] >= URGENCY_THRESHOLD else ("⚠️ Attention" if entry['probability'] >= 0.5 else "✅ Normal")
-            st.write(urgent)
-        with col3:
-            st.write(f"📊 {entry['probability']:.1%}")
-        with col4:
-            st.write(f"🩸 Glucose: {entry['glucose']}")
 
-# Feedback section
-st.markdown("<br><br>", unsafe_allow_html=True)
+    history = st.session_state.get("history", [])
 
-if 'last_prediction' in st.session_state:
+    if not history:
+        st.info("Aucune analyse effectuee pour le moment. Rendez-vous dans l'onglet Analyse.")
+    else:
+        LEVEL_DOTS = {"safe": "#10b981", "low": "#0ea5e9", "moderate": "#f59e0b", "high": "#ef4444"}
+        st.markdown('<div class="med-card" style="padding: 8px 0;">', unsafe_allow_html=True)
+        for entry in reversed(history[-10:]):
+            lvl = entry.get("level", "safe" if entry["prediction"] == 0 else "high")
+            lvl_label = entry.get("level_label", "Risque eleve" if entry["prediction"] == 1 else "Risque faible")
+            dot_color = LEVEL_DOTS.get(lvl, "#94a3b8")
+            st.markdown(f"""
+            <div class="history-item">
+                <div class="history-dot" style="background:{dot_color}; box-shadow: 0 0 8px {dot_color}66;"></div>
+                <div class="history-info">
+                    <div class="history-status">{lvl_label} &mdash; {entry["probability"]:.1%}</div>
+                    <div class="history-detail">Glucose: {entry["glucose"]} &middot; IMC: {entry["bmi"]} &middot; Age: {entry["age"]}</div>
+                </div>
+                <div class="history-time">{entry["time"]}</div>
+            </div>
+            """, unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+        if st.button("Effacer l'historique"):
+            st.session_state["history"] = []
+            st.rerun()
+
+
+# ─────────────────────────────────────
+# TAB 3 — FEEDBACK
+# ─────────────────────────────────────
+with tab_feedback:
     st.markdown("""
-    <div class="card">
-        <h2 style="color: #667eea; margin-top: 0;">💬 Feedback pour améliorer le modèle</h2>
-        <p style="color: #64748b;">Connaissez-vous le diagnostic réel ? Aidez-nous à améliorer la précision.</p>
+    <div class="med-card">
+        <h3>Ameliorer le modele</h3>
+        <p class="card-sub">Si vous connaissez le diagnostic reel, aidez-nous a ameliorer la precision du modele en envoyant un feedback.</p>
     </div>
     """, unsafe_allow_html=True)
-    
-    col_fb1, col_fb2 = st.columns([2, 2])
-    
-    with col_fb1:
-        true_label = st.selectbox(
-            "🏥 Diagnostic réel confirmé",
+
+    if "last_result" not in st.session_state:
+        st.info("Effectuez d'abord une analyse dans l'onglet Analyse pour pouvoir envoyer un feedback.")
+    else:
+        last_pred = st.session_state["last_result"]["prediction"]
+        st.markdown(f"""
+        <div class="med-card">
+            <p style="margin:0; color:#64748b; font-size:0.9rem;">
+                Derniere prediction du modele : <strong style="color:#0c4a6e;">{"Diabete" if last_pred == 1 else "Sain"}</strong>
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        true_label = st.radio(
+            "Quel est le diagnostic reel confirme ?",
             options=[0, 1],
-            format_func=lambda x: "✅ Pas de diabète" if x == 0 else "⚠️ Diabète confirmé"
+            format_func=lambda x: "Pas de diabete" if x == 0 else "Diabete confirme",
+            horizontal=True,
         )
-    
-    with col_fb2:
-        st.markdown("<br>", unsafe_allow_html=True)
-        if st.button("📤 ENVOYER LE FEEDBACK", type="secondary", use_container_width=True):
+
+        if st.button("Envoyer le feedback", use_container_width=True):
             feedback_data = {
-                "data": st.session_state['last_input'],
-                "prediction": st.session_state['last_prediction'],
-                "true_label": true_label
+                "data": st.session_state["last_input"],
+                "prediction": last_pred,
+                "true_label": true_label,
             }
-            
             try:
-                with st.spinner("⏳ Envoi..."):
-                    response = requests.post(
-                        f"{API_URL}/feedback",
-                        json=feedback_data,
-                        timeout=30
-                    )
-                
-                if response.status_code == 200:
-                    result = response.json()
-                    st.success("✅ Feedback enregistré!")
-                    
-                    col_stat1, col_stat2, col_stat3 = st.columns(3)
-                    
-                    with col_stat1:
-                        st.metric("📊 Total", result['total_samples'])
-                    
-                    if result.get('retrained', False):
-                        with col_stat2:
-                            st.metric("🎯 Accuracy", f"{result.get('new_accuracy', 0):.2%}")
-                        with col_stat3:
-                            st.metric("📈 F1-Score", f"{result.get('new_f1_score', 0):.2%}")
+                with st.spinner("Envoi en cours..."):
+                    fb_response = requests.post(f"{API_URL}/feedback", json=feedback_data, timeout=30)
+
+                if fb_response.status_code == 200:
+                    fb_result = fb_response.json()
+                    st.markdown("""
+                    <div class="feedback-success">Feedback enregistre avec succes !</div>
+                    """, unsafe_allow_html=True)
+
+                    cols = st.columns(3)
+                    with cols[0]:
+                        st.metric("Total echantillons", fb_result.get("total_samples", "N/A"))
+                    if fb_result.get("retrained", False):
+                        with cols[1]:
+                            st.metric("Nouvelle Accuracy", f"{fb_result.get('new_accuracy', 0):.2%}")
+                        with cols[2]:
+                            st.metric("Nouveau F1-Score", f"{fb_result.get('new_f1_score', 0):.2%}")
                         st.balloons()
-                        st.success("🎉 Modèle ré-entraîné!")
+                        st.success("Le modele a ete re-entraine automatiquement !")
                     else:
-                        with col_stat2:
-                            st.metric("⏭️ Prochain ré-entraînement", f"{result.get('next_retrain_at', 0)} feedbacks")
+                        with cols[1]:
+                            st.metric("Prochain re-entrainement", f"Dans {fb_result.get('next_retrain_at', '?')} feedbacks")
                 else:
-                    st.error(f"❌ Erreur: {response.text}")
+                    st.error(f"Erreur : {fb_response.text}")
             except Exception as e:
-                st.error(f"❌ Erreur: {str(e)}")
-else:
+                st.error(f"Erreur : {str(e)}")
+
+
+# ─────────────────────────────────────
+# TAB 4 — A PROPOS
+# ─────────────────────────────────────
+with tab_about:
+
+    # ── Presentation du projet ──
     st.markdown("""
-    <div class="card">
-        <p style="color: #64748b; text-align: center; margin: 0;">
-            ℹ️ Effectuez d'abord une prédiction pour envoyer un feedback
+    <div class="med-card">
+        <h3>A propos de DiabetAI Pro</h3>
+        <p class="card-sub">Systeme MLOps complet de prediction du risque de diabete</p>
+        <p style="color:#334155; font-size:0.92rem; line-height:1.7; margin:12px 0 0 0;">
+            <strong>DiabetAI Pro</strong> est une application de prediction du risque de diabete
+            basee sur l'intelligence artificielle. Elle s'appuie sur le dataset
+            <strong>Pima Indians Diabetes</strong> (768 observations, 8 features medicales) pour
+            entrainer un modele de classification capable d'estimer la probabilite
+            qu'un patient soit atteint de diabete de type 2.<br><br>
+            Le projet integre une pipeline <strong>MLOps complete</strong> : entrainement automatise,
+            serving via API REST, interface utilisateur interactive, systeme de feedback
+            pour le re-entrainement continu, et monitoring des performances et du data drift
+            via <strong>Evidently AI</strong>.
         </p>
     </div>
     """, unsafe_allow_html=True)
 
-# Footer
-st.markdown("<br><br>", unsafe_allow_html=True)
-st.markdown(f"""
-<div style="text-align: center; color: white; padding: 2rem; background: rgba(255, 255, 255, 0.1); border-radius: 15px;">
-    <p style="margin: 0; font-size: 0.9rem;">
-        🏥 DiabetAI Pro v3.0 | Seuil d'urgence: {URGENCY_THRESHOLD*100}% | MLOps Pipeline
-    </p>
-    <p style="margin: 0.5rem 0 0 0; font-size: 0.8rem; opacity: 0.8;">
-        ⚠️ Cet outil est une aide à la décision. Consultez toujours un professionnel de santé.
-    </p>
+   
+
+    # ── Systeme de seuils ──
+    st.markdown("""
+    <div class="med-card">
+        <h3>Systeme de seuils de risque</h3>
+        <p class="card-sub">4 niveaux de gravite bases sur la probabilite retournee par le modele</p>
+        <table class="threshold-table">
+            <thead>
+                <tr>
+                    <th>Niveau</th>
+                    <th>Probabilite</th>
+                    <th>Action</th>
+                    <th>Orientation</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="level-dot" style="background:#10b981;"></span>Risque faible</td>
+                    <td><strong>0% &ndash; 29%</strong></td>
+                    <td>Encouragement et prevention</td>
+                    <td>Conseils de vie saine (alimentation, sport, sommeil)</td>
+                </tr>
+                <tr>
+                    <td><span class="level-dot" style="background:#0ea5e9;"></span>Risque modere faible</td>
+                    <td><strong>30% &ndash; 49%</strong></td>
+                    <td>Surveillance recommandee</td>
+                    <td>Ajustements du mode de vie, bilan sanguin annuel</td>
+                </tr>
+                <tr>
+                    <td><span class="level-dot" style="background:#f59e0b;"></span>Risque modere eleve</td>
+                    <td><strong>50% &ndash; 69%</strong></td>
+                    <td>Consultation medicale</td>
+                    <td>Lien Doctolib vers medecin generaliste pour bilan</td>
+                </tr>
+                <tr>
+                    <td><span class="level-dot" style="background:#ef4444;"></span>Risque eleve</td>
+                    <td><strong>70% &ndash; 100%</strong></td>
+                    <td>Urgence medicale</td>
+                    <td>Liens Doctolib endocrinologue + diabetologue, numeros d'urgence (SAMU, SOS Medecins)</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="disclaimer-box">
+            <span class="disc-icon">\u26A0\uFE0F</span>
+            <span class="disc-text">
+                Ces seuils sont definis a titre indicatif pour orienter l'utilisateur.
+                Le modele fournit une <strong>estimation probabiliste</strong> et ne remplace en aucun cas un diagnostic medical.
+                Seul un professionnel de sante est habilite a poser un diagnostic de diabete.
+            </span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+
+# ═══════════════════════════════════════════
+# FOOTER
+# ═══════════════════════════════════════════
+st.markdown("""
+<div class="app-footer">
+    DiabetAI Pro v2.5 &mdash; Systeme MLOps complet<br>
+    Construit avec Streamlit, FastAPI & Plotly<br>
+    <span style="color:#94a3b8;">Cet outil est une aide a la decision. Consultez toujours un professionnel de sante.</span>
 </div>
 """, unsafe_allow_html=True)

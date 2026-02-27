@@ -1,20 +1,18 @@
-FROM python:3.10-slim
+# Utilise l'image complète (déjà équipée de gcc)
+FROM python:3.10
 
 WORKDIR /app
 
-# Copier les fichiers nécessaires
-COPY project.py .
+# Plus besoin de apt-get install ! On passe directement aux requirements
 COPY requirements.txt .
 
-# Mettre à jour pip et installer les dépendances
 RUN pip3 install --upgrade pip
 RUN pip3 install -r requirements.txt
 
-# Créer le dossier workspace
-RUN mkdir -p /workspace
+COPY project.py .
 
-# Exposer le port
+RUN mkdir -p /app/workspace
+
 EXPOSE 8082
 
-# Lancer le projet puis le serveur Evidently
-CMD python project.py && evidently ui --host 0.0.0.0 --port 8082 --workspace /workspace
+CMD python project.py && evidently ui --host 0.0.0.0 --port 8082 --workspace /app/workspace
